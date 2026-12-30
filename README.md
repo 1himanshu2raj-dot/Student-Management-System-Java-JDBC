@@ -17,7 +17,11 @@ Marks must be finite numbers from 0 to 100. Roll numbers must be positive
 whole numbers. Names and courses are limited to 100 characters and email
 addresses to 254 characters.
 
-## Install locally on Windows
+## Install locally
+
+The commands below work on Windows, Linux and macOS. The examples use
+PowerShell syntax; see the short Unix-shell equivalent under each relevant
+step.
 
 ### 1. Install the tools
 
@@ -33,6 +37,8 @@ java -version
 mvn -version
 ```
 
+In a Linux or macOS shell, use `java -version` and `mvn -version` the same way.
+
 Open the project folder containing `pom.xml`. In this workspace it is
 `D:\student`. For an existing copy, use its actual folder path.
 
@@ -40,6 +46,8 @@ Open the project folder containing `pom.xml`. In this workspace it is
 cd D:\student
 mvn clean package
 ```
+
+On Linux or macOS, open the repository folder and run `mvn clean package`.
 
 Maven compiles the code, runs the tests and builds
 `target/student-management.jar`. The JAR includes the MySQL JDBC driver.
@@ -50,6 +58,8 @@ The first build needs internet access to download Maven dependencies.
 ```powershell
 java -jar .\target\student-management.jar --memory
 ```
+
+On Linux or macOS, use `java -jar ./target/student-management.jar --memory`.
 
 Memory mode starts empty and discards records when the process exits. Use
 MySQL mode below to keep records between sessions.
@@ -96,6 +106,13 @@ $env:STUDENT_DB_USER = "student_app"
 java -jar .\target\student-management.jar --check
 ```
 
+In Bash or Zsh, set the user and run the check in the same shell:
+
+```bash
+export STUDENT_DB_USER="student_app"
+java -jar ./target/student-management.jar --check
+```
+
 Enter the MySQL password at the hidden prompt. A successful check prints
 the selected database name. The check does not create or modify the database.
 
@@ -103,12 +120,18 @@ the selected database name. The check does not create or modify the database.
 java -jar .\target\student-management.jar
 ```
 
+On Linux or macOS, run `java -jar ./target/student-management.jar`.
+
 The app prompts for the password again on each launch. For an IDE without a
 terminal console, set `STUDENT_DB_PASSWORD` in the run configuration's
 environment variables. Avoid committing passwords or adding them to Java code.
 Set `STUDENT_DB_URL` to change the JDBC URL and `STUDENT_DB_USER` to change
 the user. Clear a password environment variable after use with
 `Remove-Item Env:STUDENT_DB_PASSWORD`.
+
+In Bash or Zsh, set the optional password with
+`export STUDENT_DB_PASSWORD="..."` and clear it with
+`unset STUDENT_DB_PASSWORD`.
 
 If the project is open in Eclipse, import it as an Existing Maven Project,
 select a JDK 17 or newer, then run
@@ -125,6 +148,9 @@ backup and permissions, run
 ```powershell
 java -jar .\target\student-management.jar --upgrade
 ```
+
+On Linux or macOS, use
+`java -jar ./target/student-management.jar --upgrade`.
 
 This command can alter the table and requires ALTER permission. Older
 ID-based records retain their IDs and have blank roll numbers or marks until
@@ -211,12 +237,14 @@ The test files live under `src/test/java/com/jspider/students`.
 ### Generate HTML API documentation
 
 After building, PowerShell can generate Javadoc for public and private methods.
-The MySQL connector path below assumes the default Maven repository location.
+The following command derives the connector classpath from `pom.xml`, so it
+does not pin a connector version in the documentation.
 
 ```powershell
 $files = Get-ChildItem .\src\main\java -Recurse -Filter *.java | ForEach-Object FullName
-$mysql = "$env:USERPROFILE\.m2\repository\com\mysql\mysql-connector-j\9.6.0\mysql-connector-j-9.6.0.jar"
-& "$env:JAVA_HOME\bin\javadoc.exe" -private --release 17 -encoding UTF-8 -classpath $mysql -d .\target\apidocs @files
+mvn -q dependency:build-classpath -Dmdep.outputAbsoluteArtifactFilename=true -Dmdep.outputFile=target/classpath.txt
+$classpath = Get-Content .\target\classpath.txt -Raw
+& "$env:JAVA_HOME\bin\javadoc.exe" -private --release 17 -encoding UTF-8 -classpath $classpath -d .\target\apidocs @files
 ```
 
 Open `target/apidocs/index.html`. To change the collective author attribution,
